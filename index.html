@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TERRA — ESG Carbon Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════════════
+   TERRA — ESG Carbon Intelligence Platform
+   Inspired by CRED's premium dark luxury aesthetic
+════════════════════════════════════════════════════════════ */
+
+:root {
+  --bg-void: #060608;
+  --bg-deep: #0a0b0f;
+  --bg-card: #0f1118;
+  --bg-card-hover: #141720;
+  --bg-elevated: #181c26;
+  --bg-glass: rgba(255,255,255,0.03);
+
+  --border: rgba(255,255,255,0.06);
+  --border-light: rgba(255,255,255,0.10);
+  --border-glow: rgba(125,210,120,0.25);
+
+  --terra-green: #7dd278;
+  --terra-green-dim: rgba(125,210,120,0.15);
+  --terra-green-glow: rgba(125,210,120,0.08);
+  --terra-amber: #f0b957;
+  --terra-amber-dim: rgba(240,185,87,0.15);
+  --terra-blue: #5ba4e8;
+  --terra-blue-dim: rgba(91,164,232,0.12);
+  --terra-purple: #a78bfa;
+  --terra-red: #f87171;
+  --terra-teal: #2dd4bf;
+
+  --text-primary: #f0f0f0;
+  --text-secondary: rgba(240,240,240,0.55);
+  --text-tertiary: rgba(240,240,240,0.30);
+  --text-accent: #7dd278;
+
+  --font-display: 'Outfit', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --font-serif: 'Instrument Serif', serif;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --shadow-card: 0 4px 24px rgba(0,0,0,0.4), 0 1px 0 rgba(255,255,255,0.04) inset;
+  --shadow-glow: 0 0 40px rgba(125,210,120,0.08);
+  --transition: all 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Scrollbar ─────────── */
+::-webkit-scrollbar { width: 4px; background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(125,210,120,0.2); border-radius: 2px; }
+
+/* ══════════════ SIDEBAR ══════════════ */
+.sidebar {
+  position: fixed; left: 0; top: 0; width: 72px; height: 100vh;
+  background: var(--bg-deep);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 24px 0;
+  z-index: 100;
+  transition: width 0.3s cubic-bezier(0.4,0,0.2,1);
+  overflow: hidden;
+}
+.sidebar:hover { width: 220px; }
+.sidebar:hover .nav-label { opacity: 1; transform: translateX(0); }
+.sidebar:hover .logo-text { opacity: 1; }
+
+.logo-mark {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--terra-green), #4ade80);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 800; color: #060608;
+  flex-shrink: 0;
+  box-shadow: 0 0 20px rgba(125,210,120,0.3);
+}
+.logo-wrap {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; padding: 0 16px;
+  margin-bottom: 40px;
+}
+.logo-text {
+  opacity: 0; white-space: nowrap;
+  font-size: 17px; font-weight: 800; letter-spacing: 2px;
+  color: var(--text-primary);
+  transition: opacity 0.2s 0.1s;
+}
+
+.nav-items { flex: 1; width: 100%; display: flex; flex-direction: column; gap: 4px; padding: 0 12px; }
+.nav-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px; border-radius: var(--radius-sm);
+  cursor: pointer; transition: var(--transition);
+  position: relative; white-space: nowrap;
+  border: 1px solid transparent;
+  text-decoration: none; color: var(--text-secondary);
+}
+.nav-item:hover { background: var(--bg-glass); color: var(--text-primary); border-color: var(--border); }
+.nav-item.active {
+  background: var(--terra-green-dim);
+  color: var(--terra-green);
+  border-color: var(--border-glow);
+}
+.nav-item.active .nav-icon { color: var(--terra-green); }
+.nav-icon { font-size: 18px; flex-shrink: 0; width: 20px; text-align: center; }
+.nav-label { opacity: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.3px; transition: opacity 0.2s, transform 0.2s; transform: translateX(-4px); }
+
+.sidebar-footer { padding: 16px 12px; width: 100%; }
+.status-dot { width: 8px; height: 8px; background: var(--terra-green); border-radius: 50%; box-shadow: 0 0 8px var(--terra-green); animation: pulse 2s infinite; flex-shrink: 0; }
+.status-wrap { display: flex; align-items: center; gap: 10px; }
+.status-text { opacity: 0; font-size: 11px; color: var(--terra-green); font-family: var(--font-mono); white-space: nowrap; transition: opacity 0.2s 0.1s; }
+.sidebar:hover .status-text { opacity: 1; }
+
+/* ══════════════ MAIN LAYOUT ══════════════ */
+.main {
+  margin-left: 72px;
+  min-height: 100vh;
+  background: var(--bg-void);
+}
+
+/* Noise grain overlay */
+.main::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 0; opacity: 0.4;
+}
+
+/* ── Pages ── */
+.page { display: none; padding: 40px 48px; position: relative; z-index: 1; animation: fadeIn 0.35s ease; min-height: 100vh; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── Page Header ── */
+.page-header { margin-bottom: 40px; }
+.page-tag {
+  font-family: var(--font-mono);
+  font-size: 11px; font-weight: 500;
+  color: var(--terra-green);
+  letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+.page-tag::before { content: ''; width: 20px; height: 1px; background: var(--terra-green); }
+.page-title { font-size: 36px; font-weight: 800; line-height: 1.1; letter-spacing: -0.5px; }
+.page-title em { font-family: var(--font-serif); font-style: italic; color: var(--terra-green); }
+.page-subtitle { margin-top: 8px; color: var(--text-secondary); font-size: 14px; font-weight: 400; }
+
+/* ── Header bar ── */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(6,6,8,0.85); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 48px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.topbar-left { display: flex; align-items: center; gap: 24px; }
+.topbar-title { font-size: 20px; font-weight: 700; }
+.topbar-right { display: flex; align-items: center; gap: 16px; }
+
+/* ── GRID SYSTEMS ── */
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.grid-main { display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start; }
+.grid-asymm { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start; }
+
+/* ══════════════ CARD COMPONENTS ══════════════ */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+  transition: var(--transition);
+}
+.card:hover { border-color: var(--border-light); box-shadow: var(--shadow-card), var(--shadow-glow); }
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.card-title { font-size: 13px; font-weight: 700; letter-spacing: 0.5px; color: var(--text-secondary); text-transform: uppercase; }
+.card-title-lg { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+
+/* ── Stat Cards ── */
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative; overflow: hidden;
+}
+.stat-card::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent, rgba(255,255,255,0.02));
+  pointer-events: none;
+}
+.stat-card:hover {
+  border-color: var(--border-light);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);
+}
+.stat-card.green { --accent: var(--terra-green); --accent-bg: var(--terra-green-dim); }
+.stat-card.amber { --accent: var(--terra-amber); --accent-bg: var(--terra-amber-dim); }
+.stat-card.blue { --accent: var(--terra-blue); --accent-bg: var(--terra-blue-dim); }
+.stat-card.purple { --accent: var(--terra-purple); --accent-bg: rgba(167,139,250,0.12); }
+.stat-card.teal { --accent: var(--terra-teal); --accent-bg: rgba(45,212,191,0.10); }
+
+.stat-icon {
+  width: 40px; height: 40px; border-radius: var(--radius-sm);
+  background: var(--accent-bg, rgba(255,255,255,0.06));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; margin-bottom: 16px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.stat-label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 6px; }
+.stat-value { font-size: 28px; font-weight: 800; color: var(--text-primary); line-height: 1; letter-spacing: -0.5px; }
+.stat-trend {
+  margin-top: 10px; display: flex; align-items: center; gap: 6px;
+  font-size: 12px; font-family: var(--font-mono); font-weight: 500;
+}
+.stat-trend.up { color: var(--terra-green); }
+.stat-trend.down { color: var(--terra-red); }
+.stat-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+
+/* ── Chart containers ── */
+.chart-wrap { position: relative; width: 100%; }
+.chart-sm { height: 200px; }
+.chart-md { height: 280px; }
+.chart-lg { height: 340px; }
+.chart-xl { height: 400px; }
+
+/* ══════════════ BADGES & TAGS ══════════════ */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 100px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+  letter-spacing: 0.3px;
+}
+.badge-green { background: var(--terra-green-dim); color: var(--terra-green); border: 1px solid rgba(125,210,120,0.2); }
+.badge-amber { background: var(--terra-amber-dim); color: var(--terra-amber); border: 1px solid rgba(240,185,87,0.2); }
+.badge-blue { background: var(--terra-blue-dim); color: var(--terra-blue); border: 1px solid rgba(91,164,232,0.2); }
+.badge-red { background: rgba(248,113,113,0.12); color: var(--terra-red); border: 1px solid rgba(248,113,113,0.2); }
+.badge-purple { background: rgba(167,139,250,0.12); color: var(--terra-purple); border: 1px solid rgba(167,139,250,0.2); }
+.badge-teal { background: rgba(45,212,191,0.10); color: var(--terra-teal); border: 1px solid rgba(45,212,191,0.2); }
+.badge-gray { background: rgba(255,255,255,0.06); color: var(--text-secondary); border: 1px solid var(--border); }
+
+/* ══════════════ BUTTONS ══════════════ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 20px; border-radius: var(--radius-sm);
+  font-family: var(--font-display); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: var(--transition);
+  border: 1px solid transparent; letter-spacing: 0.3px;
+}
+.btn-primary {
+  background: var(--terra-green);
+  color: #060608;
+  box-shadow: 0 0 20px rgba(125,210,120,0.2);
+}
+.btn-primary:hover {
+  background: #8ee489;
+  box-shadow: 0 0 30px rgba(125,210,120,0.35);
+  transform: translateY(-1px);
+}
+.btn-secondary {
+  background: transparent; color: var(--text-primary);
+  border-color: var(--border-light);
+}
+.btn-secondary:hover { background: var(--bg-glass); border-color: rgba(255,255,255,0.15); }
+.btn-ghost { background: transparent; color: var(--text-secondary); }
+.btn-ghost:hover { color: var(--text-primary); }
+.btn-sm { padding: 7px 14px; font-size: 12px; }
+
+/* ══════════════ TABLE ══════════════ */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  text-align: left; padding: 10px 16px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.8px;
+  text-transform: uppercase; color: var(--text-tertiary);
+  border-bottom: 1px solid var(--border);
+}
+.data-table td {
+  padding: 14px 16px;
+  font-size: 13px; color: var(--text-secondary);
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  transition: var(--transition);
+}
+.data-table tr:hover td { background: var(--bg-glass); color: var(--text-primary); }
+.data-table .mono { font-family: var(--font-mono); font-size: 12px; }
+.data-table .crop-cell { display: flex; align-items: center; gap: 10px; }
+.crop-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* ══════════════ PROGRESS BARS ══════════════ */
+.progress-wrap { display: flex; flex-direction: column; gap: 14px; }
+.progress-item { }
+.progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.progress-label { font-size: 13px; font-weight: 500; }
+.progress-val { font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); }
+.progress-bar { height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 2px; transition: width 1.5s cubic-bezier(0.4,0,0.2,1); }
+
+/* ══════════════ ALGO SELECTOR ══════════════ */
+.algo-tabs { display: flex; gap: 4px; background: var(--bg-deep); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 4px; }
+.algo-tab {
+  padding: 7px 14px; border-radius: 6px; cursor: pointer;
+  font-size: 12px; font-weight: 600; transition: var(--transition);
+  color: var(--text-secondary); white-space: nowrap;
+}
+.algo-tab.active { background: var(--terra-green-dim); color: var(--terra-green); }
+.algo-tab:hover:not(.active) { background: var(--bg-glass); color: var(--text-primary); }
+
+/* ══════════════ METRIC ROWS ══════════════ */
+.metric-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.metric-row:last-child { border-bottom: none; }
+.metric-key { font-size: 13px; color: var(--text-secondary); }
+.metric-val { font-family: var(--font-mono); font-size: 14px; font-weight: 500; color: var(--text-primary); }
+.metric-val.green { color: var(--terra-green); }
+.metric-val.amber { color: var(--terra-amber); }
+.metric-val.blue { color: var(--terra-blue); }
+.metric-val.red { color: var(--terra-red); }
+
+/* ══════════════ LISTING CARDS ══════════════ */
+.listing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.listing-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-md); padding: 20px; cursor: pointer;
+  transition: var(--transition); position: relative;
+}
+.listing-card:hover { border-color: var(--border-light); background: var(--bg-card-hover); transform: translateY(-2px); }
+.listing-card.selected { border-color: var(--terra-green); background: var(--terra-green-glow); }
+.listing-check {
+  position: absolute; top: 16px; right: 16px;
+  width: 20px; height: 20px; border-radius: 5px;
+  border: 1px solid var(--border-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; transition: var(--transition);
+}
+.listing-card.selected .listing-check { background: var(--terra-green); border-color: var(--terra-green); color: #060608; }
+.listing-crop { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.listing-meta { font-size: 12px; color: var(--text-secondary); margin-bottom: 14px; }
+.listing-credits { font-size: 22px; font-weight: 800; color: var(--terra-green); }
+.listing-price { font-size: 12px; color: var(--text-secondary); font-family: var(--font-mono); }
+.listing-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+
+/* ══════════════ MRV CARDS ══════════════ */
+.mrv-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-md); padding: 20px;
+  display: grid; grid-template-columns: auto 1fr auto; gap: 16px;
+  align-items: center; transition: var(--transition);
+}
+.mrv-card:hover { border-color: var(--border-light); }
+.mrv-level {
+  width: 44px; height: 44px; border-radius: var(--radius-sm);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.5px; gap: 2px;
+}
+.mrv-level.gold { background: rgba(240,185,87,0.15); color: var(--terra-amber); border: 1px solid rgba(240,185,87,0.25); }
+.mrv-level.silver { background: rgba(148,163,184,0.12); color: #94a3b8; border: 1px solid rgba(148,163,184,0.2); }
+.mrv-level.bronze { background: rgba(180,140,100,0.12); color: #b48c64; border: 1px solid rgba(180,140,100,0.2); }
+.mrv-level-icon { font-size: 18px; }
+.mrv-info { min-width: 0; }
+.mrv-id { font-family: var(--font-mono); font-size: 11px; color: var(--text-tertiary); margin-bottom: 3px; }
+.mrv-crop { font-size: 14px; font-weight: 700; }
+.mrv-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.mrv-score { text-align: right; }
+.mrv-score-val { font-size: 20px; font-weight: 800; font-family: var(--font-mono); }
+.mrv-score-label { font-size: 10px; color: var(--text-tertiary); letter-spacing: 0.5px; }
+
+/* ══════════════ SEARCH & FILTER ══════════════ */
+.search-bar {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 16px;
+  flex: 1;
+}
+.search-bar input {
+  background: transparent; border: none; outline: none;
+  color: var(--text-primary); font-family: var(--font-display); font-size: 13px;
+  flex: 1;
+}
+.search-bar input::placeholder { color: var(--text-tertiary); }
+.filter-row { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+
+/* ══════════════ COMPARE TABLE ══════════════ */
+.compare-grid {
+  display: grid; grid-template-columns: 180px repeat(4, 1fr); gap: 0;
+  border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden;
+}
+.compare-cell {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  font-size: 13px;
+}
+.compare-cell:last-child { border-right: none; }
+.compare-cell.header { background: var(--bg-deep); font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-tertiary); }
+.compare-cell.algo-header { font-weight: 700; font-size: 14px; color: var(--text-primary); background: var(--bg-deep); }
+.compare-cell.best { background: var(--terra-green-glow); color: var(--terra-green); font-weight: 700; }
+.compare-cell.label { color: var(--text-secondary); font-size: 12px; }
+
+/* ══════════════ ESG RADAR ══════════════ */
+.esg-score-ring {
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column;
+  position: relative;
+}
+.ring-label { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); margin-top: 8px; letter-spacing: 0.5px; }
+
+/* ══════════════ FORECAST ══════════════ */
+.crop-selector {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;
+}
+.crop-btn {
+  padding: 7px 14px; border-radius: 100px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text-secondary); transition: var(--transition);
+}
+.crop-btn.active, .crop-btn:hover { border-color: var(--terra-green); color: var(--terra-green); background: var(--terra-green-glow); }
+
+/* ══════════════ LOADING ══════════════ */
+.loading-wrap {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 60px; gap: 16px;
+}
+.loader {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 2px solid rgba(125,210,120,0.15);
+  border-top-color: var(--terra-green);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loader-text { font-family: var(--font-mono); font-size: 11px; color: var(--text-tertiary); letter-spacing: 1px; }
+
+/* ══════════════ PORTFOLIO ALLOCATION BAR ══════════════ */
+.alloc-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 1px; margin: 12px 0; }
+.alloc-segment { height: 100%; transition: all 1s ease; cursor: pointer; }
+.alloc-segment:hover { filter: brightness(1.3); }
+
+/* ══════════════ QUANTUM SCORE CARD ══════════════ */
+.quantum-badge {
+  display: flex; align-items: center; gap: 10px;
+  background: linear-gradient(135deg, rgba(167,139,250,0.12), rgba(91,164,232,0.08));
+  border: 1px solid rgba(167,139,250,0.2);
+  border-radius: var(--radius-sm); padding: 12px 16px;
+  font-size: 12px;
+}
+.quantum-icon { font-size: 20px; }
+.quantum-label { font-weight: 600; color: var(--terra-purple); font-size: 13px; }
+.quantum-sub { color: var(--text-secondary); font-size: 11px; margin-top: 2px; font-family: var(--font-mono); }
+
+/* ══════════════ NOTIFICATION DOT ══════════════ */
+.notif-dot {
+  position: absolute; top: -2px; right: -2px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--terra-red); border: 1px solid var(--bg-void);
+}
+
+/* ══════════════ TICKER BAR ══════════════ */
+.ticker-bar {
+  background: var(--bg-deep); border-bottom: 1px solid var(--border);
+  padding: 8px 48px; overflow: hidden; position: relative;
+}
+.ticker-inner {
+  display: flex; gap: 48px; animation: ticker 30s linear infinite;
+  white-space: nowrap;
+}
+.ticker-item { display: flex; align-items: center; gap: 8px; font-size: 12px; font-family: var(--font-mono); color: var(--text-secondary); }
+.ticker-item .up { color: var(--terra-green); }
+.ticker-item .down { color: var(--terra-red); }
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* ══════════════ SECTION DIVIDER ══════════════ */
+.section-gap { height: 28px; }
+.divider { height: 1px; background: var(--border); margin: 28px 0; }
+
+/* ══════════════ ANIMATIONS ══════════════ */
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(0.9); } }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 8px rgba(125,210,120,0.3); } 50% { box-shadow: 0 0 20px rgba(125,210,120,0.6); } }
+@keyframes countUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.value-anim { animation: countUp 0.5s ease forwards; }
+.glow-text { color: var(--terra-green); text-shadow: 0 0 20px rgba(125,210,120,0.4); }
+
+/* ══════════════ TOAST ══════════════ */
+.toast {
+  position: fixed; bottom: 32px; right: 32px;
+  background: var(--bg-card); border: 1px solid var(--border-light);
+  border-radius: var(--radius-md); padding: 16px 20px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  z-index: 999; display: flex; align-items: center; gap: 12px;
+  max-width: 360px; transform: translateY(80px) scale(0.95);
+  transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+  opacity: 0;
+}
+.toast.show { transform: translateY(0) scale(1); opacity: 1; }
+.toast-icon { font-size: 20px; }
+.toast-title { font-size: 13px; font-weight: 700; }
+.toast-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+/* ══════════════ RESPONSIVE ══════════════ */
+@media (max-width: 1200px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-main { grid-template-columns: 1fr; }
+  .grid-asymm { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .main { margin-left: 0; }
+  .page { padding: 24px 20px; }
+  .grid-3, .grid-2 { grid-template-columns: 1fr; }
+  .topbar { padding: 14px 20px; }
+  .sidebar { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════ SIDEBAR ═══════════════════════════════ -->
+<nav class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-mark">T</div>
+    <span class="logo-text">TERRA</span>
+  </div>
+  <div class="nav-items">
+    <a class="nav-item active" onclick="navigate('dashboard')">
+      <span class="nav-icon">⬡</span>
+      <span class="nav-label">Dashboard</span>
+    </a>
+    <a class="nav-item" onclick="navigate('portfolio')">
+      <span class="nav-icon">◈</span>
+      <span class="nav-label">Portfolio</span>
+    </a>
+    <a class="nav-item" onclick="navigate('marketplace')">
+      <span class="nav-icon">⟐</span>
+      <span class="nav-label">Marketplace</span>
+    </a>
+    <a class="nav-item" onclick="navigate('forecast')">
+      <span class="nav-icon">⤢</span>
+      <span class="nav-label">Forecast</span>
+    </a>
+    <a class="nav-item" onclick="navigate('mrv')">
+      <span class="nav-icon">◎</span>
+      <span class="nav-label">MRV System</span>
+    </a>
+    <a class="nav-item" onclick="navigate('esg')">
+      <span class="nav-icon">❋</span>
+      <span class="nav-label">ESG Scores</span>
+    </a>
+    <a class="nav-item" onclick="navigate('compare')">
+      <span class="nav-icon">⋈</span>
+      <span class="nav-label">Compare Algos</span>
+    </a>
+  </div>
+  <div class="sidebar-footer">
+    <div class="status-wrap">
+      <div class="status-dot"></div>
+      <span class="status-text">API LIVE</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════ MAIN ═══════════════════════════════ -->
+<main class="main">
+
+  <!-- Ticker Bar -->
+  <div class="ticker-bar">
+    <div class="ticker-inner" id="tickerInner">
+      <!-- populated by loadTicker() -->
+    </div>
+  </div>
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-title" id="topbarTitle">Overview</span>
+      <span class="badge badge-green" style="font-size:11px;">Live</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-secondary btn-sm" onclick="refreshAll()">↻ Refresh</button>
+      <button class="btn btn-primary btn-sm" onclick="navigate('portfolio')">⚡ Optimize Now</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ DASHBOARD PAGE ═══════════ -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <div class="page-tag">TERRA Intelligence</div>
+      <h1 class="page-title">ESG Carbon <em>Command Center</em></h1>
+      <p class="page-subtitle">Quantum-powered portfolio optimization & carbon credit intelligence</p>
+    </div>
+
+    <!-- KPI Grid -->
+    <div class="grid-4" id="kpiGrid">
+      <div class="loading-wrap" style="grid-column:1/-1;padding:40px">
+        <div class="loader"></div>
+        <span class="loader-text">LOADING INTELLIGENCE...</span>
+      </div>
+    </div>
+
+    <div class="section-gap"></div>
+
+    <!-- Main Charts Row -->
+    <div class="grid-main">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title-lg">Carbon Market Volume</span>
+          <div class="algo-tabs">
+            <div class="algo-tab active" onclick="switchVolumeTab('monthly', this)">Monthly</div>
+            <div class="algo-tab" onclick="switchVolumeTab('quarterly', this)">Quarterly</div>
+          </div>
+        </div>
+        <div class="chart-wrap chart-md">
+          <canvas id="marketVolumeChart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title-lg">Market Breakdown</span>
+        </div>
+        <div class="chart-wrap" style="height:200px">
+          <canvas id="marketBreakdownChart"></canvas>
+        </div>
+        <div id="marketBreakdownLegend" style="margin-top:16px"></div>
+      </div>
+    </div>
+
+    <div class="section-gap"></div>
+
+    <!-- Bottom Row -->
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Top Performing Crops</span>
+        </div>
+        <div id="topCropsTable"></div>
+      </div>
+      <div class="card" style="grid-column: span 2">
+        <div class="card-header">
+          <span class="card-title-lg">Carbon Price Trend — Rice</span>
+          <span class="badge badge-green">Live GBM</span>
+        </div>
+        <div class="chart-wrap chart-md">
+          <canvas id="priceTrendChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crop Performance Intelligence Panel -->
+    <div class="section-gap"></div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title-lg">Crop Performance Intelligence</span>
+        <span class="badge badge-green" style="font-size:10px">Live Backend</span>
+      </div>
+      <div id="cropPerfGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;padding:4px 0">
+        <div class="loading-wrap" style="grid-column:1/-1"><div class="loader"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ PORTFOLIO PAGE ═══════════ -->
+  <div class="page" id="page-portfolio">
+    <div class="page-header">
+      <div class="page-tag">Quantum Optimizer</div>
+      <h1 class="page-title">Portfolio <em>Intelligence</em></h1>
+      <p class="page-subtitle">SQA · Qubit GA · Qutrit GA · Qudit GA optimization engines</p>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:28px;">
+      <span style="font-size:13px;color:var(--text-secondary)">Algorithm:</span>
+      <div class="algo-tabs" id="algoTabs">
+        <div class="algo-tab active" onclick="switchAlgo('quantum', this)">⚛ SQA</div>
+        <div class="algo-tab" onclick="switchAlgo('qubit', this)">◉ Qubit GA</div>
+        <div class="algo-tab" onclick="switchAlgo('qutrit', this)">◈ Qutrit GA</div>
+        <div class="algo-tab" onclick="switchAlgo('qudit', this)">✦ Qudit GA</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="runOptimizer()" id="optimizerBtn">
+        ⚡ Run Optimizer
+      </button>
+    </div>
+
+    <div class="grid-4" id="portfolioMetrics">
+      <div class="loading-wrap" style="grid-column:1/-1"><div class="loader"></div></div>
+    </div>
+
+    <div class="section-gap"></div>
+
+    <div class="grid-main">
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title-lg">Portfolio Allocation</span>
+            <span class="badge badge-purple" id="algoLabel">SQA</span>
+          </div>
+          <!-- Color bar -->
+          <div class="alloc-bar" id="allocBar"></div>
+          <div class="chart-wrap chart-lg">
+            <canvas id="portfolioChart"></canvas>
+          </div>
+        </div>
+        <div class="section-gap"></div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title-lg">Pareto Frontier</span>
+            <span style="font-size:12px;color:var(--text-secondary)">Risk vs Return vs ESG</span>
+          </div>
+          <div class="chart-wrap chart-md">
+            <canvas id="paretoChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Optimization Metrics</span></div>
+          <div id="portfolioMetricsList"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Fitness Convergence</span>
+          </div>
+          <div class="chart-wrap" style="height:160px">
+            <canvas id="fitnessChart"></canvas>
+          </div>
+        </div>
+        <div class="quantum-badge">
+          <span class="quantum-icon">⚛</span>
+          <div>
+            <div class="quantum-label">Quantum Optimization</div>
+            <div class="quantum-sub" id="quantumSub">Ready to optimize</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-gap"></div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title-lg">Asset Allocation Table</span>
+        <span class="badge badge-gray" id="assetCount">— assets</span>
+      </div>
+      <table class="data-table" id="assetTable">
+        <thead><tr>
+          <th>Crop</th><th>Region</th><th>Practice</th>
+          <th>Allocation</th><th>Return</th><th>ESG</th>
+          <th>Carbon (t)</th><th>Risk</th><th>Market</th>
+        </tr></thead>
+        <tbody id="assetTableBody"><tr><td colspan="9" style="text-align:center;padding:40px"><div class="loader" style="margin:0 auto"></div></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  </div>
+
+  <div class="page" id="page-marketplace">
+    <div class="page-header">
+      <div class="page-tag">Carbon Exchange</div>
+      <h1 class="page-title">Credit <em>Marketplace</em></h1>
+      <p class="page-subtitle">Quantum-matched carbon credit listings with blockchain retirement</p>
+    </div>
+
+    <div id="marketStatsGrid" class="grid-4">
+      <div class="loading-wrap" style="grid-column:1/-1"><div class="loader"></div></div>
+    </div>
+
+    <div class="section-gap"></div>
+
+    <div class="filter-row">
+      <div class="search-bar" style="max-width:320px">
+        <span style="color:var(--text-tertiary)">⌕</span>
+        <input type="text" placeholder="Search listings..." oninput="filterListings(this.value)" id="listingSearch">
+      </div>
+      <div class="algo-tabs" style="gap:4px">
+        <div class="algo-tab active" onclick="filterByStatus('all', this)">All</div>
+        <div class="algo-tab" onclick="filterByStatus('active', this)">Active</div>
+        <div class="algo-tab" onclick="filterByStatus('pending', this)">Pending</div>
+        <div class="algo-tab" onclick="filterByStatus('sold', this)">Sold</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="purchaseSelected()" style="margin-left:auto" id="purchaseBtn" disabled>
+        ⟐ Purchase Selected (<span id="selectedCount">0</span>)
+      </button>
+    </div>
+
+    <div class="listing-grid" id="listingsGrid">
+      <div class="loading-wrap" style="grid-column:1/-1"><div class="loader"></div></div>
+    </div>
+  </div>
+
+  <!-- ═══════════ FORECAST PAGE ═══════════ -->
+  <div class="page" id="page-forecast">
+    <div class="page-header">
+      <div class="page-tag">GBM Engine</div>
+      <h1 class="page-title">Price <em>Forecast</em></h1>
+      <p class="page-subtitle">Geometric Brownian Motion price modeling with confidence bands</p>
+    </div>
+
+    <div class="crop-selector" id="cropSelector"></div>
+
+    <div class="grid-main">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title-lg" id="forecastTitle">Select a Crop</span>
+          <div style="display:flex;gap:8px">
+            <span class="badge badge-blue">Historical</span>
+            <span class="badge badge-amber">Forecast</span>
+          </div>
+        </div>
+        <div class="chart-wrap chart-xl">
+          <canvas id="forecastChart"></canvas>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Price Metrics</span></div>
+          <div id="forecastMetrics">
+            <div class="loading-wrap" style="padding:30px"><div class="loader"></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Volatility Profile</span></div>
+          <div class="chart-wrap" style="height:160px">
+            <canvas id="volChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ MRV PAGE ═══════════ -->
+  <div class="page" id="page-mrv">
+    <div class="page-header">
+      <div class="page-tag">Verification Engine</div>
+      <h1 class="page-title">MRV <em>System</em></h1>
+      <p class="page-subtitle">Measurement · Reporting · Verification with blockchain certificates</p>
+    </div>
+
+    <div class="grid-4" id="mrvStats">
+      <div class="loading-wrap" style="grid-column:1/-1"><div class="loader"></div></div>
+    </div>
+
+    <div class="section-gap"></div>
+
+    <div class="grid-2">
+      <div>
+        <div class="card-header" style="margin-bottom:16px">
+          <span class="card-title-lg">Verification Reports</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px" id="mrvReportsList">
+          <div class="loading-wrap"><div class="loader"></div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="card">
+          <div class="card-header"><span class="card-title-lg">Submit for Verification</span></div>
+          <div style="display:flex;flex-direction:column;gap:14px" id="mrvForm">
+            <div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px">Farmer ID</div>
+              <input type="text" placeholder="FRM-0001" id="mrvFarmerId"
+                style="width:100%;background:var(--bg-deep);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;color:var(--text-primary);font-family:var(--font-mono);font-size:13px;outline:none;">
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px">Crop</div>
+              <select id="mrvCrop" style="width:100%;background:var(--bg-deep);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;color:var(--text-primary);font-family:var(--font-display);font-size:13px;outline:none;">
+                <option>Rice</option><option>Wheat</option><option>Maize</option><option>Soybean</option><option>Cotton</option><option>Sugarcane</option><option>Groundnut</option><option>Sunflower</option><option>Mustard</option><option>Chickpea</option><option>Lentil</option><option>Turmeric</option><option>Ginger</option><option>Cardamom</option><option>Black Pepper</option>
+              </select>
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px">Area (hectares)</div>
+              <input type="number" placeholder="2.5" id="mrvArea" step="0.1"
+                style="width:100%;background:var(--bg-deep);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;color:var(--text-primary);font-family:var(--font-mono);font-size:13px;outline:none;">
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px">Practice</div>
+              <select id="mrvPractice" style="width:100%;background:var(--bg-deep);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;color:var(--text-primary);font-family:var(--font-display);font-size:13px;outline:none;">
+                <option>No-Till Farming</option><option>Cover Cropping</option><option>Agroforestry</option><option>Organic Farming</option><option>Precision Agriculture</option><option>Crop Rotation</option><option>Biochar Application</option><option>Integrated Pest Management</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="submitMRV()" style="width:100%;justify-content:center">
+              ◎ Verify Carbon Credits
+            </button>
+          </div>
+          <div id="mrvResult" style="display:none;margin-top:16px"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Level Distribution</span></div>
+          <div class="chart-wrap" style="height:180px">
+            <canvas id="mrvDistChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ ESG PAGE ═══════════ -->
+  <div class="page" id="page-esg">
+    <div class="page-header">
+      <div class="page-tag">ESG Intelligence</div>
+      <h1 class="page-title">Sustainability <em>Scores</em></h1>
+      <p class="page-subtitle">Environmental · Social · Governance scoring across all crops</p>
+    </div>
+
+    <div class="grid-main">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title-lg">ESG Heatmap</span>
+          <div class="algo-tabs">
+            <div class="algo-tab active" onclick="switchEsgTab('All', this)">All</div>
+            <div class="algo-tab" onclick="switchEsgTab('E', this)">Environmental</div>
+            <div class="algo-tab" onclick="switchEsgTab('S', this)">Social</div>
+            <div class="algo-tab" onclick="switchEsgTab('G', this)">Governance</div>
+          </div>
+        </div>
+        <div class="chart-wrap chart-xl">
+          <canvas id="esgChart"></canvas>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Top 5 ESG Performers</span></div>
+          <div id="esgTopList"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">ESG Weight Config</span></div>
+          <div class="progress-wrap" id="esgWeights">
+            <div class="progress-item">
+              <div class="progress-header"><span class="progress-label">Environmental</span><span class="progress-val">40%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:40%;background:var(--terra-green)"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-header"><span class="progress-label">Social</span><span class="progress-val">30%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:30%;background:var(--terra-blue)"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-header"><span class="progress-label">Governance</span><span class="progress-val">30%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:30%;background:var(--terra-purple)"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ COMPARE PAGE ═══════════ -->
+  <div class="page" id="page-compare">
+    <div class="page-header">
+      <div class="page-tag">Algorithm Benchmarks</div>
+      <h1 class="page-title">Algorithm <em>Comparison</em></h1>
+      <p class="page-subtitle">SQA vs Qubit GA vs Qutrit GA vs Qudit GA performance benchmarks</p>
+    </div>
+
+    <div class="card" style="margin-bottom:24px">
+      <div class="compare-grid" id="compareGrid">
+        <div class="loading-wrap" style="grid-column:1/-1"><div class="loader"></div></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title-lg">Return vs Risk Comparison</span></div>
+        <div class="chart-wrap chart-md">
+          <canvas id="compareChart1"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title-lg">Fitness Score Comparison</span></div>
+        <div class="chart-wrap chart-md">
+          <canvas id="compareChart2"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">✓</span>
+  <div>
+    <div class="toast-title" id="toastTitle">Success</div>
+    <div class="toast-sub" id="toastSub">Action completed</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ SCRIPTS ═══════════════════════ -->
+<script>
+const API = 'http://localhost:5000/api';
+const COLORS = ['#7dd278','#5ba4e8','#f0b957','#a78bfa','#2dd4bf','#f87171','#34d399','#fb923c','#e879f9','#38bdf8','#a3e635','#fbbf24','#60a5fa','#c084fc','#4ade80'];
+let currentPage = 'dashboard';
+let allListings = [];
+let selectedListings = new Set();
+let currentAlgo = 'quantum';
+let portfolioData = null;
+let charts = {};
+
+// ─── Navigation ───────────────────────────────────────────────────────────
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item')[['dashboard','portfolio','marketplace','forecast','mrv','esg','compare'].indexOf(page)]?.classList.add('active');
+  const titles = {dashboard:'Overview',portfolio:'Portfolio Optimizer',marketplace:'Carbon Marketplace',forecast:'Price Forecast',mrv:'MRV System',esg:'ESG Scores',compare:'Algorithm Comparison'};
+  document.getElementById('topbarTitle').textContent = titles[page] || page;
+  currentPage = page;
+
+  // Scroll to top of the page
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (page === 'dashboard') loadDashboard();
+  if (page === 'portfolio') loadPortfolio();
+  if (page === 'marketplace') loadMarketplace();
+  if (page === 'forecast') loadForecast();
+  if (page === 'mrv') loadMRV();
+  if (page === 'esg') loadESG();
+  if (page === 'compare') loadCompare();
+}
+
+function refreshAll() { navigate(currentPage); showToast('↻ Refreshing...', 'Fetching latest data', '⟳', 'badge-blue'); }
+
+// ─── Fetch helper ─────────────────────────────────────────────────────────
+async function api(path, method='GET', body=null) {
+  try {
+    const opts = { method };
+    if (body) {
+      opts.headers = { 'Content-Type': 'application/json' };
+      opts.body = JSON.stringify(body);
+    }
+    const r = await fetch(API + path, opts);
+    if (!r.ok) throw new Error('API Error: ' + r.status);
+    return await r.json();
+  } catch(e) {
+    console.error(e);
+    showToast('Connection Error', 'Failed to fetch data from backend', '⚠', 'badge-red');
+    return null;
+  }
+}
+
+function renderErrorState(containerId, message='Failed to load data') {
+  const el = document.getElementById(containerId);
+  if (el) el.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-tertiary);font-size:13px"><div style="font-size:24px;margin-bottom:10px">⚠</div>${message}</div>`;
+}
+
+// ─── Toast ────────────────────────────────────────────────────────────────
+function showToast(title, sub, icon='✓', cls='') {
+  const t = document.getElementById('toast');
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastSub').textContent = sub;
+  document.getElementById('toastIcon').textContent = icon;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ─── Chart defaults ───────────────────────────────────────────────────────
+function chartDefaults() {
+  Chart.defaults.color = 'rgba(240,240,240,0.4)';
+  Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+  Chart.defaults.font.family = "'DM Mono', monospace";
+  Chart.defaults.font.size = 11;
+}
+chartDefaults();
+
+function destroyChart(id) {
+  if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+}
+
+function fmt(n, prefix='₹', decimals=0) {
+  if (n >= 1e7) return prefix + (n/1e7).toFixed(1) + 'Cr';
+  if (n >= 1e5) return prefix + (n/1e5).toFixed(1) + 'L';
+  if (n >= 1e3) return prefix + (n/1e3).toFixed(1) + 'K';
+  return prefix + Number(n).toFixed(decimals);
+}
+
+// ══════════════════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════════════════
+async function loadDashboard() {
+  const [stats, market] = await Promise.all([
+    api('/dashboard/stats'),
+    api('/market/stats')
+  ]);
+  if (!stats || !market) {
+    renderErrorState('kpiGrid');
+    return;
+  }
+
+  // KPI Cards
+  const kpis = [
+    { label:'Portfolio Value', value: fmt(stats.total_portfolio_value), trend: stats.trend.portfolio_value, icon:'◈', color:'green', sub:'AUM' },
+    { label:'Carbon Credits', value: stats.carbon_credits_retired.toLocaleString()+' t', trend: stats.trend.carbon_credits, icon:'⟐', color:'teal', sub:'Retired CO₂' },
+    { label:'Avg ESG Score', value: stats.avg_esg_score.toFixed(2), trend: stats.trend.esg_score, icon:'❋', color:'amber', sub:'out of 10' },
+    { label:'Active Listings', value: stats.active_listings, trend: stats.trend.listings, icon:'⬡', color:'blue', sub:'marketplace' },
+    { label:'Carbon Price', value:'₹'+stats.carbon_price_today+'/t', trend:3.1, icon:'⤢', color:'purple', sub:'per tonne CO₂' },
+    { label:'Total Farmers', value: stats.total_farmers.toLocaleString(), trend:8.2, icon:'◎', color:'green', sub:'registered' },
+    { label:'Monthly Reduction', value: stats.monthly_carbon_reduction.toLocaleString()+' t', trend:12.4, icon:'⋈', color:'teal', sub:'CO₂ equiv.' },
+    { label:'Quantum Runs', value: stats.quantum_optimization_runs.toLocaleString(), trend:15.8, icon:'⚛', color:'purple', sub:'optimizations' },
+  ];
+
+  document.getElementById('kpiGrid').innerHTML = kpis.map(k => `
+    <div class="stat-card ${k.color}">
+      <div class="stat-icon">${k.icon}</div>
+      <div class="stat-label">${k.label}</div>
+      <div class="stat-value value-anim">${k.value}</div>
+      <div class="stat-trend ${k.trend >= 0 ? 'up' : 'down'}">
+        ${k.trend >= 0 ? '▲' : '▼'} ${Math.abs(k.trend)}%
+        <span class="stat-sub">${k.sub}</span>
+      </div>
+    </div>
+  `).join('');
+
+  // Market Volume Chart
+  destroyChart('marketVolumeChart');
+  const ctx1 = document.getElementById('marketVolumeChart').getContext('2d');
+  charts['marketVolumeChart'] = new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels: market.monthly_volume.map(m => m.month),
+      datasets: [{
+        label: 'Volume (₹)',
+        data: market.monthly_volume.map(m => m.volume),
+        backgroundColor: 'rgba(125,210,120,0.25)',
+        borderColor: 'rgba(125,210,120,0.8)',
+        borderWidth: 1, borderRadius: 4,
+      },{
+        label: 'Price (₹/t)',
+        data: market.monthly_volume.map(m => m.price),
+        type: 'line',
+        borderColor: '#f0b957',
+        backgroundColor: 'transparent',
+        borderWidth: 2,
+        pointRadius: 3,
+        pointBackgroundColor: '#f0b957',
+        yAxisID: 'y1',
+        tension: 0.4,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { labels: { color: 'rgba(240,240,240,0.5)', boxWidth: 12 } } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: 'rgba(240,240,240,0.4)' } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(240,240,240,0.4)', callback: v => '₹'+v.toLocaleString() } },
+        y1: { position:'right', grid:{display:false}, ticks:{ color:'#f0b957', callback: v => '₹'+v } }
+      }
+    }
+  });
+
+  // Market Breakdown Donut
+  destroyChart('marketBreakdownChart');
+  const ctx2 = document.getElementById('marketBreakdownChart').getContext('2d');
+  charts['marketBreakdownChart'] = new Chart(ctx2, {
+    type: 'doughnut',
+    data: {
+      labels: market.market_breakdown.map(m => m.type),
+      datasets: [{
+        data: market.market_breakdown.map(m => m.pct),
+        backgroundColor: ['#7dd278','#5ba4e8','#f0b957','#a78bfa','#2dd4bf'],
+        borderColor: '#0a0b0f', borderWidth: 3, hoverOffset: 6,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${c.label}: ${c.parsed}%` } } },
+      cutout: '68%',
+    }
+  });
+
+  // Legend
+  const bcolors = ['#7dd278','#5ba4e8','#f0b957','#a78bfa','#2dd4bf'];
+  document.getElementById('marketBreakdownLegend').innerHTML = market.market_breakdown.map((m,i) => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04)">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:8px;height:8px;border-radius:2px;background:${bcolors[i]}"></div>
+        <span style="font-size:12px;color:var(--text-secondary)">${m.type}</span>
+      </div>
+      <span style="font-family:var(--font-mono);font-size:12px;color:var(--text-primary)">${m.pct}%</span>
+    </div>
+  `).join('');
+
+  // Top crops
+  document.getElementById('topCropsTable').innerHTML = market.top_crops.map((c,i) => `
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04)">
+      <div style="width:24px;height:24px;border-radius:6px;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--text-tertiary)">${i+1}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:700">${c.crop}</div>
+        <div style="font-size:11px;color:var(--text-tertiary);font-family:var(--font-mono)">${c.credits.toLocaleString()} tonnes</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:13px;font-family:var(--font-mono)">₹${(c.value/1e5).toFixed(1)}L</div>
+        <div style="font-size:11px;color:${c.trend>=0?'var(--terra-green)':'var(--terra-red)'}">
+          ${c.trend>=0?'▲':'▼'} ${Math.abs(c.trend)}%
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Price trend
+  loadPriceTrendForDashboard();
+  
+  // Load crop performance panel
+  loadCropPerformance();
+}
+
+async function loadPriceTrendForDashboard() {
+  const data = await api('/forecast/Rice');
+  if (!data) return;
+  destroyChart('priceTrendChart');
+  const ctx = document.getElementById('priceTrendChart').getContext('2d');
+  const hist = data.historical;
+  const fore = data.forecast;
+  charts['priceTrendChart'] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: [...hist.map(h=>h.date), ...fore.map(f=>f.date)],
+      datasets: [{
+        label: 'Historical',
+        data: [...hist.map(h=>h.price), ...Array(fore.length).fill(null)],
+        borderColor: '#7dd278', backgroundColor: 'rgba(125,210,120,0.08)',
+        borderWidth: 2, pointRadius: 0, fill: true, tension: 0.4,
+      },{
+        label: 'Forecast',
+        data: [...Array(hist.length-1).fill(null), hist[hist.length-1].price, ...fore.map(f=>f.price)],
+        borderColor: '#f0b957', backgroundColor: 'rgba(240,185,87,0.05)',
+        borderWidth: 2, borderDash: [5,4], pointRadius: 0, fill: true, tension: 0.4,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: 'rgba(240,240,240,0.4)', boxWidth:12 } } },
+      scales: {
+        x: { grid:{display:false}, ticks:{display:false} },
+        y: { grid:{color:'rgba(255,255,255,0.04)'}, ticks:{callback:v=>'₹'+v.toFixed(0)} }
+      }
+    }
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════
+// PORTFOLIO
+// ══════════════════════════════════════════════════════════════════
+async function loadPortfolio() {
+  document.getElementById('portfolioMetrics').innerHTML = '<div class="loading-wrap" style="grid-column:1/-1"><div class="loader"></div></div>';
+  const data = await api('/portfolio/optimize?algorithm='+currentAlgo);
+  if (!data) {
+    renderErrorState('portfolioMetrics');
+    renderErrorState('assetTableBody');
+    return;
+  }
+  portfolioData = data;
+
+  const m = data.metrics;
+  document.getElementById('portfolioMetrics').innerHTML = [
+    { label:'Total Return', value: m.total_return+'%', color:'green', icon:'▲' },
+    { label:'Portfolio Risk', value: m.portfolio_risk.toFixed(1), color:'amber', icon:'⤢' },
+    { label:'Avg ESG Score', value: m.avg_esg_score.toFixed(1)+'/10', color:'teal', icon:'❋' },
+    { label:'Carbon Credits', value: m.total_carbon_tons.toLocaleString()+' t', color:'blue', icon:'⟐' },
+    { label:'Sharpe Ratio', value: m.sharpe_ratio.toFixed(2), color:'purple', icon:'◈' },
+    { label:'Max Drawdown', value: m.max_drawdown+'%', color:'purple', icon:'▼' },
+    { label:'Diversification', value: (m.diversification_score*100).toFixed(0)+'%', color:'green', icon:'⬡' },
+    { label:'Optimization Time', value: data.optimization_time+'s', color:'amber', icon:'⚛' },
+  ].map(k => `
+    <div class="stat-card ${k.color}">
+      <div class="stat-icon">${k.icon}</div>
+      <div class="stat-label">${k.label}</div>
+      <div class="stat-value value-anim">${k.value}</div>
+    </div>
+  `).join('');
+
+  // Allocation bar
+  const assets = data.assets.slice(0, 10);
+  document.getElementById('allocBar').innerHTML = assets.map((a,i) => `
+    <div class="alloc-segment" style="width:${a.allocation}%;background:${COLORS[i]};opacity:0.85" title="${a.crop}: ${a.allocation}%"></div>
+  `).join('');
+
+  // Portfolio bar chart
+  destroyChart('portfolioChart');
+  const ctx = document.getElementById('portfolioChart').getContext('2d');
+  charts['portfolioChart'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: assets.map(a => a.crop),
+      datasets: [{
+        label: 'Allocation %',
+        data: assets.map(a => a.allocation),
+        backgroundColor: assets.map((_,i) => COLORS[i]+'99'),
+        borderColor: assets.map((_,i) => COLORS[i]),
+        borderWidth: 1, borderRadius: 6,
+      },{
+        label: 'Return %',
+        data: assets.map(a => a.financial_return),
+        backgroundColor: 'rgba(240,185,87,0.2)',
+        borderColor: '#f0b957',
+        borderWidth: 1, borderRadius: 6,
+        yAxisID: 'y1',
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+      interaction: {mode:'index',intersect:false},
+      plugins: {legend:{labels:{color:'rgba(240,240,240,0.4)',boxWidth:12}}},
+      scales: {
+        x: {grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'rgba(240,240,240,0.4)'}},
+        y: {grid:{display:false},ticks:{color:'rgba(240,240,240,0.6)',font:{size:11}}},
+        y1: {position:'right',grid:{display:false},ticks:{color:'#f0b957'}}
+      }
+    }
+  });
+
+  // Pareto
+  destroyChart('paretoChart');
+  const pctx = document.getElementById('paretoChart').getContext('2d');
+  charts['paretoChart'] = new Chart(pctx, {
+    type: 'scatter',
+    data: {
+      datasets: [{
+        label: 'Pareto Points',
+        data: data.pareto_frontier.map(p => ({x:p.risk, y:p.return, r:p.esg})),
+        backgroundColor: 'rgba(125,210,120,0.6)',
+        borderColor: '#7dd278',
+        pointRadius: 6,
+      }]
+    },
+    options: {
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`Risk: ${c.parsed.x} | Return: ${c.parsed.y}%`}}},
+      scales:{
+        x:{title:{display:true,text:'Risk Score',color:'rgba(240,240,240,0.4)'},grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'rgba(240,240,240,0.4)'}},
+        y:{title:{display:true,text:'Return %',color:'rgba(240,240,240,0.4)'},grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'rgba(240,240,240,0.4)'}}
+      }
+    }
+  });
+
+  // Metrics list
+  document.getElementById('portfolioMetricsList').innerHTML = [
+    {k:'Total Return', v:m.total_return+'%', cls:'green'},
+    {k:'Risk Score', v:m.portfolio_risk.toFixed(2), cls:'amber'},
+    {k:'Sharpe Ratio', v:m.sharpe_ratio.toFixed(2), cls:'blue'},
+    {k:'Max Drawdown', v:m.max_drawdown+'%', cls:'red'},
+    {k:'ESG Score', v:m.avg_esg_score+'/10', cls:'teal'},
+    {k:'Carbon t', v:m.total_carbon_tons.toLocaleString(), cls:'green'},
+    {k:'Diversification', v:(m.diversification_score*100).toFixed(0)+'%', cls:'purple'},
+  ].map(r=>`<div class="metric-row"><span class="metric-key">${r.k}</span><span class="metric-val ${r.cls}">${r.v}</span></div>`).join('');
+
+  // Fitness Chart
+  destroyChart('fitnessChart');
+  const fctx = document.getElementById('fitnessChart').getContext('2d');
+  charts['fitnessChart'] = new Chart(fctx, {
+    type:'line',
+    data:{
+      labels: data.fitness_history.map((_,i)=>i),
+      datasets:[{data:data.fitness_history,borderColor:'#a78bfa',backgroundColor:'rgba(167,139,250,0.1)',borderWidth:2,pointRadius:0,fill:true,tension:0.4}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'rgba(240,240,240,0.3)',font:{size:10}}}}}
+  });
+
+  document.getElementById('quantumSub').textContent = `Completed in ${data.optimization_time}s · ${data.assets.length} assets`;
+  document.getElementById('algoLabel').textContent = ['SQA','Qubit GA','Qutrit GA','Qudit GA'][['quantum','qubit','qutrit','qudit'].indexOf(currentAlgo)];
+  document.getElementById('assetCount').textContent = data.assets.length + ' assets';
+
+  // Asset Table
+  document.getElementById('assetTableBody').innerHTML = data.assets.map((a,i) => `
+    <tr>
+      <td><div class="crop-cell"><div class="crop-dot" style="background:${COLORS[i%COLORS.length]}"></div><strong>${a.crop}</strong></div></td>
+      <td>${a.region}</td>
+      <td><span class="badge badge-gray" style="font-size:10px">${a.practice.split(' ')[0]}</span></td>
+      <td class="mono">${a.allocation}%</td>
+      <td class="mono" style="color:var(--terra-green)">+${a.financial_return}%</td>
+      <td><div style="display:flex;align-items:center;gap:6px"><div style="width:${a.esg_score*8}px;height:3px;border-radius:2px;background:var(--terra-teal)"></div>${a.esg_score}</div></td>
+      <td class="mono">${a.carbon_tons.toLocaleString()}</td>
+      <td class="mono" style="color:${a.risk_score>3.5?'var(--terra-red)':a.risk_score>2.5?'var(--terra-amber)':'var(--terra-green)'}">${a.risk_score}</td>
+      <td><span class="badge badge-${a.market_type==='Premium'?'amber':a.market_type==='Compliance'?'blue':'gray'}" style="font-size:10px">${a.market_type}</span></td>
+    </tr>
+  `).join('');
+}
+
+async function loadCropPerformance() {
+  const data = await api('/crops/performance');
+  if (!data) { renderErrorState('cropPerfGrid'); return; }
+
+  // Show top 12 by financial return
+  const top = data.sort((a,b) => b.financial_return - a.financial_return).slice(0, 12);
+  document.getElementById('cropPerfGrid').innerHTML = top.map((c, i) => {
+    const riskColor = c.risk_score > 3.5 ? 'var(--terra-red)' : c.risk_score > 2.5 ? 'var(--terra-amber)' : 'var(--terra-green)';
+    return `
+    <div style="background:var(--bg-deep);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:28px;height:28px;border-radius:7px;background:${COLORS[i%COLORS.length]}22;border:1px solid ${COLORS[i%COLORS.length]}44;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:${COLORS[i%COLORS.length]}">${c.crop[0]}</div>
+          <div>
+            <div style="font-size:13px;font-weight:700">${c.crop}</div>
+            <div style="font-size:10px;color:var(--text-tertiary)">${c.region}</div>
+          </div>
+        </div>
+        <span style="font-family:var(--font-mono);font-size:14px;font-weight:800;color:var(--terra-green)">+${c.financial_return}%</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <div style="font-size:11px;color:var(--text-tertiary)">Carbon Seq. <span style="color:var(--text-primary);font-family:var(--font-mono)">${c.carbon_sequestration}t/ha</span></div>
+        <div style="font-size:11px;color:var(--text-tertiary)">ESG <span style="color:var(--terra-teal);font-family:var(--font-mono)">${c.esg_score}</span></div>
+        <div style="font-size:11px;color:var(--text-tertiary)">Risk <span style="color:${riskColor};font-family:var(--font-mono)">${c.risk_score}</span></div>
+        <div style="font-size:11px;color:var(--text-tertiary)">Profit <span style="color:var(--text-primary);font-family:var(--font-mono)">₹${(c.profit_per_ha/1000).toFixed(0)}K/ha</span></div>
+      </div>
+      <div style="height:3px;border-radius:2px;background:rgba(255,255,255,0.06)">
+        <div style="height:100%;border-radius:2px;background:${COLORS[i%COLORS.length]};width:${Math.min(c.financial_return/35*100,100)}%"></div>
+      </div>
+    </div>
+  `;
+  }).join('');
+}
+
+async function switchAlgo(algo, el) {
+  currentAlgo = algo;
+  document.querySelectorAll('#algoTabs .algo-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  loadPortfolio();
+}
+
+async function runOptimizer() {
+  const btn = document.getElementById('optimizerBtn');
+  btn.textContent = '⚛ Optimizing...';
+  btn.disabled = true;
+  await loadPortfolio();
+  btn.textContent = '⚡ Run Optimizer';
+  btn.disabled = false;
+  showToast('Optimization Complete', `${['SQA','Qubit GA','Qutrit GA','Qudit GA'][['quantum','qubit','qutrit','qudit'].indexOf(currentAlgo)]} finished in ${portfolioData?.optimization_time}s`, '⚛');
+}
+
+// ══════════════════════════════════════════════════════════════════
+// MARKETPLACE
+// ══════════════════════════════════════════════════════════════════
+async function loadMarketplace() {
+  document.getElementById('marketStatsGrid').innerHTML = '<div class="loading-wrap" style="grid-column:1/-1"><div class="loader"></div></div>';
+  document.getElementById('listingsGrid').innerHTML = '<div class="loading-wrap" style="grid-column:1/-1"><div class="loader"></div></div>';
+  const data = await api('/market/listings');
+  if (!data) {
+    renderErrorState('marketStatsGrid');
+    renderErrorState('listingsGrid');
+    return;
+  }
+  allListings = data.listings;
+  const s = data.stats;
+
+  document.getElementById('marketStatsGrid').innerHTML = [
+    {label:'Total Listings', value: s.total_listings, icon:'⬡', color:'green'},
+    {label:'Total Credits', value: s.total_credits.toFixed(0)+'t', icon:'⟐', color:'teal'},
+    {label:'Market Value', value: fmt(s.total_value), icon:'◈', color:'amber'},
+    {label:'Verified', value: s.verified_pct+'%', icon:'◎', color:'blue'},
+  ].map(k=>`
+    <div class="stat-card ${k.color}">
+      <div class="stat-icon">${k.icon}</div>
+      <div class="stat-label">${k.label}</div>
+      <div class="stat-value">${k.value}</div>
+    </div>
+  `).join('');
+
+  renderListings(allListings);
+}
+
+function renderListings(listings) {
+  const sc = COLORS;
+  document.getElementById('listingsGrid').innerHTML = listings.map((l,i) => `
+    <div class="listing-card ${selectedListings.has(l.id)?'selected':''}" onclick="toggleListing('${l.id}', this)">
+      <div class="listing-check">${selectedListings.has(l.id)?'✓':''}</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <div style="width:28px;height:28px;border-radius:6px;background:${sc[i%sc.length]}22;display:flex;align-items:center;justify-content:center;font-size:14px;border:1px solid ${sc[i%sc.length]}33">${l.crop[0]}</div>
+        <div class="listing-crop">${l.crop}</div>
+      </div>
+      <div class="listing-meta">${l.region} · ${l.practice.split(' ').slice(0,2).join(' ')} · ${l.area_ha} ha</div>
+      <div class="listing-credits">${l.credits_tons.toFixed(1)} <span style="font-size:13px;font-weight:500;color:var(--text-secondary)">tonnes CO₂</span></div>
+      <div class="listing-price">₹${l.price_per_ton}/tonne · Total: ₹${l.total_price.toLocaleString()}</div>
+      <div class="listing-footer">
+        <span class="badge badge-${l.verification_status==='verified'?'green':'amber'}" style="font-size:10px">
+          ${l.verification_status==='verified'?'✓ Verified':'⏳ Pending'}
+        </span>
+        <span class="badge badge-${l.status==='active'?'teal':l.status==='sold'?'gray':'amber'}" style="font-size:10px">${l.status}</span>
+        <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-tertiary)">${l.id}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleListing(id, el) {
+  if (selectedListings.has(id)) selectedListings.delete(id);
+  else selectedListings.add(id);
+  el.classList.toggle('selected');
+  el.querySelector('.listing-check').textContent = selectedListings.has(id) ? '✓' : '';
+  document.getElementById('selectedCount').textContent = selectedListings.size;
+  document.getElementById('purchaseBtn').disabled = selectedListings.size === 0;
+}
+
+function filterListings(query) {
+  const q = query.toLowerCase();
+  const filtered = allListings.filter(l =>
+    l.crop.toLowerCase().includes(q) || l.region.toLowerCase().includes(q) || l.practice.toLowerCase().includes(q)
+  );
+  renderListings(filtered);
+}
+
+function filterByStatus(status, el) {
+  document.querySelectorAll('.filter-row .algo-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const filtered = status === 'all' ? allListings : allListings.filter(l => l.status === status);
+  renderListings(filtered);
+}
+
+async function purchaseSelected() {
+  if (selectedListings.size === 0) return;
+  const ids = [...selectedListings];
+  
+  const originalBtnText = document.getElementById('purchaseBtn').innerHTML;
+  document.getElementById('purchaseBtn').innerHTML = 'Processing...';
+  document.getElementById('purchaseBtn').disabled = true;
+
+  const r = await api('/market/purchase', 'POST', {listing_ids: ids, company_id: 'COMP-001'});
+  if (!r) {
+    document.getElementById('purchaseBtn').innerHTML = originalBtnText;
+    document.getElementById('purchaseBtn').disabled = false;
+    return;
+  }
+  if (r.success) {
+    showToast('Purchase Complete!', `${r.total_credits.toFixed(1)}t CO₂ · ₹${r.total_cost.toLocaleString()}`, '⟐');
+    selectedListings.clear();
+    document.getElementById('selectedCount').textContent = '0';
+    document.getElementById('purchaseBtn').disabled = true;
+    loadMarketplace();
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+// FORECAST
+// ══════════════════════════════════════════════════════════════════
+const FORECAST_CROPS = ['Rice','Wheat','Soybean','Maize','Cotton','Groundnut','Mustard','Sugarcane'];
+let currentForecastCrop = 'Rice';
+
+function loadForecast() {
+  document.getElementById('cropSelector').innerHTML = FORECAST_CROPS.map(c => `
+    <div class="crop-btn ${c===currentForecastCrop?'active':''}" onclick="selectForecastCrop('${c}', this)">${c}</div>
+  `).join('');
+  loadForecastData(currentForecastCrop);
+}
+
+async function selectForecastCrop(crop, el) {
+  currentForecastCrop = crop;
+  document.querySelectorAll('.crop-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  loadForecastData(crop);
+}
+
+async function loadForecastData(crop) {
+  document.getElementById('forecastMetrics').innerHTML = '<div class="loading-wrap" style="padding:30px"><div class="loader"></div></div>';
+  const data = await api('/forecast/'+crop);
+  if (!data) {
+    renderErrorState('forecastMetrics');
+    return;
+  }
+  const m = data.metrics;
+
+  document.getElementById('forecastTitle').textContent = crop + ' Price Forecast (90-day)';
+
+  destroyChart('forecastChart');
+  const ctx = document.getElementById('forecastChart').getContext('2d');
+  charts['forecastChart'] = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels: [...data.historical.map(h=>h.date), ...data.forecast.map(f=>f.date)],
+      datasets:[{
+        label:'Historical Price',
+        data:[...data.historical.map(h=>h.price), ...Array(data.forecast.length).fill(null)],
+        borderColor:'#7dd278', backgroundColor:'rgba(125,210,120,0.07)', borderWidth:2,
+        pointRadius:0, fill:true, tension:0.4,
+      },{
+        label:'GBM Forecast',
+        data:[...Array(data.historical.length-1).fill(null), data.historical[data.historical.length-1].price, ...data.forecast.map(f=>f.price)],
+        borderColor:'#f0b957', backgroundColor:'rgba(240,185,87,0.06)',
+        borderWidth:2, borderDash:[6,3], pointRadius:0, fill:true, tension:0.4,
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'rgba(240,240,240,0.4)',boxWidth:12}}},
+      scales:{
+        x:{grid:{display:false},ticks:{display:false}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'rgba(240,240,240,0.4)',callback:v=>'₹'+v.toFixed(0)}}
+      }
+    }
+  });
+
+  document.getElementById('forecastMetrics').innerHTML = [
+    {k:'Current Price', v:'₹'+m.current_price.toFixed(0), cls:''},
+    {k:'30-Day Target', v:'₹'+m.predicted_30d.toFixed(0), cls:'green'},
+    {k:'90-Day Target', v:'₹'+m.predicted_90d.toFixed(0), cls:'amber'},
+    {k:'Volatility σ', v:m.volatility+'%', cls:''},
+    {k:'Annual Drift μ', v:m.drift+'%', cls:'green'},
+    {k:'95% VaR', v:'₹'+m.var_95.toFixed(0), cls:'red'},
+    {k:'Upper Band', v:'₹'+m.confidence_band_upper.toFixed(0), cls:'green'},
+    {k:'Lower Band', v:'₹'+m.confidence_band_lower.toFixed(0), cls:'red'},
+  ].map(r=>`<div class="metric-row"><span class="metric-key">${r.k}</span><span class="metric-val ${r.cls}">${r.v}</span></div>`).join('');
+
+  // Vol sparkline
+  destroyChart('volChart');
+  const vctx = document.getElementById('volChart').getContext('2d');
+  const volData = Array.from({length:30}, () => m.volatility * (0.8+Math.random()*0.4));
+  charts['volChart'] = new Chart(vctx, {
+    type:'bar',
+    data:{labels:Array(30).fill(''),datasets:[{data:volData,backgroundColor:volData.map(v=>v>m.volatility?'rgba(248,113,113,0.6)':'rgba(125,210,120,0.5)'),borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'rgba(240,240,240,0.3)',font:{size:10},callback:v=>v.toFixed(1)+'%'}}}}
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════
+// MRV
+// ══════════════════════════════════════════════════════════════════
+async function loadMRV() {
+  document.getElementById('mrvStats').innerHTML = '<div class="loading-wrap" style="grid-column:1/-1"><div class="loader"></div></div>';
+  document.getElementById('mrvReportsList').innerHTML = '<div class="loading-wrap"><div class="loader"></div></div>';
+  const data = await api('/mrv/reports');
+  if (!data) {
+    renderErrorState('mrvStats');
+    renderErrorState('mrvReportsList');
+    return;
+  }
+  const s = data.summary;
+
+  document.getElementById('mrvStats').innerHTML = [
+    {label:'Gold Verified', value:s.gold, icon:'🥇', color:'amber'},
+    {label:'Silver Verified', value:s.silver, icon:'🥈', color:'blue'},
+    {label:'Bronze Verified', value:s.bronze, icon:'🥉', color:'green'},
+    {label:'Avg Score', value:(s.avg_score*100).toFixed(1)+'%', icon:'◎', color:'purple'},
+  ].map(k=>`<div class="stat-card ${k.color}"><div class="stat-icon">${k.icon}</div><div class="stat-label">${k.label}</div><div class="stat-value">${k.value}</div></div>`).join('');
+
+  document.getElementById('mrvReportsList').innerHTML = data.reports.map(r => `
+    <div class="mrv-card">
+      <div class="mrv-level ${r.verification_level}">
+        <span class="mrv-level-icon">${r.verification_level==='gold'?'🥇':r.verification_level==='silver'?'🥈':'🥉'}</span>
+        <span>${r.verification_level.toUpperCase()}</span>
+      </div>
+      <div class="mrv-info">
+        <div class="mrv-id">${r.report_id} · ${r.farmer_id}</div>
+        <div class="mrv-crop">${r.crop} — ${r.region}</div>
+        <div class="mrv-sub">${r.practice} · ${r.area_ha} ha · <span class="badge badge-${r.status==='verified'?'green':'amber'}" style="font-size:10px">${r.status}</span></div>
+      </div>
+      <div class="mrv-score">
+        <div class="mrv-score-val" style="color:${r.verification_level==='gold'?'var(--terra-amber)':r.verification_level==='silver'?'var(--terra-blue)':'#b48c64'}">${(r.verification_score*100).toFixed(0)}</div>
+        <div class="mrv-score-label">SCORE</div>
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-tertiary);margin-top:4px">${r.credits_tons.toFixed(1)}t</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Dist chart
+  destroyChart('mrvDistChart');
+  const ctx = document.getElementById('mrvDistChart').getContext('2d');
+  charts['mrvDistChart'] = new Chart(ctx, {
+    type:'doughnut',
+    data:{
+      labels:['Gold','Silver','Bronze'],
+      datasets:[{data:[s.gold,s.silver,s.bronze],backgroundColor:['rgba(240,185,87,0.8)','rgba(148,163,184,0.7)','rgba(180,140,100,0.7)'],borderColor:'#0a0b0f',borderWidth:3,hoverOffset:4}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{labels:{color:'rgba(240,240,240,0.5)',boxWidth:10}}}}
+  });
+}
+
+async function submitMRV() {
+  const farmerId = document.getElementById('mrvFarmerId').value || 'FRM-0001';
+  const crop = document.getElementById('mrvCrop').value;
+  const area = document.getElementById('mrvArea').value || 2.5;
+  const practice = document.getElementById('mrvPractice').value;
+
+  const btn = document.querySelector('#mrvForm .btn');
+  const originalHtml = btn.innerHTML;
+  btn.innerHTML = 'Processing...';
+  btn.disabled = true;
+
+  const r = await api('/mrv/verify', 'POST', {farmer_id:farmerId, crop, area_ha:parseFloat(area), practice});
+  
+  btn.innerHTML = originalHtml;
+  btn.disabled = false;
+  
+  if (!r) return;
+
+  const el = document.getElementById('mrvResult');
+  el.style.display = 'block';
+  const colors = {gold:'var(--terra-amber)',silver:'var(--terra-blue)',bronze:'#b48c64'};
+  el.innerHTML = `
+    <div style="background:var(--bg-deep);border:1px solid var(--border-light);border-radius:var(--radius-sm);padding:16px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <span style="font-size:24px">${r.verification_level==='gold'?'🥇':r.verification_level==='silver'?'🥈':'🥉'}</span>
+        <div>
+          <div style="font-weight:700;color:${colors[r.verification_level]}">${r.verification_level.toUpperCase()} CERTIFICATION</div>
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-tertiary)">${(r.verification_score*100).toFixed(1)}% confidence</div>
+        </div>
+      </div>
+      ${r.notes.map(n=>`<div style="font-size:11px;color:var(--text-secondary);padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.04)">✓ ${n}</div>`).join('')}
+      <div style="margin-top:10px;font-family:var(--font-mono);font-size:10px;color:var(--text-tertiary);word-break:break-all"># ${r.certificate_hash}</div>
+    </div>
+  `;
+  showToast('MRV Verification Complete', r.verification_level.toUpperCase()+' certificate issued', '◎');
+}
+
+// ══════════════════════════════════════════════════════════════════
+// ESG
+// ══════════════════════════════════════════════════════════════════
+
+function renderEsgChart(data, type) {
+  destroyChart('esgChart');
+  const ctx = document.getElementById('esgChart').getContext('2d');
+  const top12 = data.slice(0, 12);
+
+  const datasets = [];
+  if (type === 'All' || type === 'E') datasets.push({label:'Environmental', data:top12.map(d=>d.environmental), backgroundColor:'rgba(125,210,120,0.75)', borderRadius:3, barPercentage:0.75});
+  if (type === 'All' || type === 'S') datasets.push({label:'Social',        data:top12.map(d=>d.social),        backgroundColor:'rgba(91,164,232,0.7)',  borderRadius:3, barPercentage:0.75});
+  if (type === 'All' || type === 'G') datasets.push({label:'Governance',    data:top12.map(d=>d.governance),    backgroundColor:'rgba(167,139,250,0.7)', borderRadius:3, barPercentage:0.75});
+
+  charts['esgChart'] = new Chart(ctx, {
+    type: 'bar', indexAxis: 'y',
+    data: { labels: top12.map(d => d.crop), datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: 'rgba(240,240,240,0.4)', boxWidth: 10 } } },
+      scales: {
+        x: { stacked: false, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(240,240,240,0.4)' }, max: type === 'All' ? 30 : 10 },
+        y: { grid: { display: false }, ticks: { color: 'rgba(240,240,240,0.6)' } }
+      }
+    }
+  });
+}
+
+function switchEsgTab(type, el) {
+  document.querySelectorAll('#page-esg .algo-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  if (window.esgData) renderEsgChart(window.esgData, type);
+}
+
+async function loadESG() {
+  const data = await api('/esg/scores');
+  if (!data) { renderErrorState('esgTopList'); return; }
+  window.esgData = data;
+  renderEsgChart(data, 'All');
+
+  document.getElementById('esgTopList').innerHTML = data.slice(0, 5).map((d, i) => `
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04)">
+      <div style="width:28px;height:28px;background:${['rgba(240,185,87,0.15)','rgba(148,163,184,0.12)','rgba(180,140,100,0.12)','rgba(125,210,120,0.12)','rgba(91,164,232,0.12)'][i]};border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--text-secondary)">${i+1}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:700">${d.crop}</div>
+        <div style="font-size:11px;color:var(--text-tertiary)">${d.category}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:16px;font-weight:800;color:var(--terra-green)">${d.total.toFixed(1)}</div>
+        <div style="font-size:10px;color:${d.trend>=0?'var(--terra-green)':'var(--terra-red)'}">${d.trend>=0?'▲':'▼'}${Math.abs(d.trend).toFixed(1)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function switchVolumeTab(type, el) {
+  document.querySelectorAll('#page-dashboard .algo-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  loadDashboard();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// COMPARE
+// ══════════════════════════════════════════════════════════════════
+async function loadCompare() {
+  document.getElementById('compareGrid').innerHTML = '<div class="loading-wrap" style="grid-column:1/-1"><div class="loader"></div></div>';
+  const data = await api('/portfolio/compare');
+  if (!data) {
+    renderErrorState('compareGrid');
+    return;
+  }
+
+  const algos = Object.keys(data);
+  const metrics = ['return','risk','esg','carbon','time','fitness'];
+  const metricLabels = {return:'Return %',risk:'Risk Score',esg:'ESG Score',carbon:'Carbon (t)',time:'Opt. Time (s)',fitness:'Fitness Score'};
+  const bestFn = {return:Math.max,risk:Math.min,esg:Math.max,carbon:Math.max,time:Math.min,fitness:Math.max};
+
+  const bestVals = {};
+  metrics.forEach(m => {
+    const vals = algos.map(a => data[a][m]);
+    bestVals[m] = bestFn[m](...vals);
+  });
+
+  let gridHTML = `<div class="compare-cell header"></div>`;
+  algos.forEach(a => gridHTML += `<div class="compare-cell algo-header">${a}</div>`);
+  metrics.forEach(m => {
+    gridHTML += `<div class="compare-cell header">${metricLabels[m]}</div>`;
+    algos.forEach(a => {
+      const v = data[a][m];
+      const isBest = v === bestVals[m];
+      gridHTML += `<div class="compare-cell ${isBest?'best':''} mono">${typeof v==='number'?v.toFixed(v%1===0?0:2):v}${isBest?' ★':''}</div>`;
+    });
+  });
+
+  document.getElementById('compareGrid').innerHTML = gridHTML;
+
+  // Chart 1: Return vs Risk
+  destroyChart('compareChart1');
+  const ctx1 = document.getElementById('compareChart1').getContext('2d');
+  charts['compareChart1'] = new Chart(ctx1, {
+    type:'bar',
+    data:{
+      labels:algos,
+      datasets:[
+        {label:'Return %',data:algos.map(a=>data[a].return),backgroundColor:algos.map((_,i)=>COLORS[i]+'aa'),borderColor:algos.map((_,i)=>COLORS[i]),borderWidth:1,borderRadius:6},
+        {label:'Risk Score',data:algos.map(a=>data[a].risk),backgroundColor:algos.map(()=>'rgba(248,113,113,0.3)'),borderColor:algos.map(()=>'#f87171'),borderWidth:1,borderRadius:6,yAxisID:'y1'}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index'},plugins:{legend:{labels:{color:'rgba(240,240,240,0.4)',boxWidth:10}}},scales:{x:{grid:{display:false},ticks:{color:'rgba(240,240,240,0.5)'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'rgba(240,240,240,0.4)'}},y1:{position:'right',grid:{display:false},ticks:{color:'#f87171'}}}}
+  });
+
+  // Chart 2: Fitness
+  destroyChart('compareChart2');
+  const ctx2 = document.getElementById('compareChart2').getContext('2d');
+  charts['compareChart2'] = new Chart(ctx2, {
+    type:'radar',
+    data:{
+      labels:['Return','ESG','Carbon','Fitness','Speed'],
+      datasets: algos.map((a,i)=>({
+        label:a,
+        data:[
+          data[a].return/30*10,
+          data[a].esg,
+          data[a].carbon/291,
+          data[a].fitness*10,
+          (5-data[a].time)/5*10
+        ],
+        borderColor:COLORS[i],
+        backgroundColor:COLORS[i]+'22',
+        borderWidth:2,
+        pointBackgroundColor:COLORS[i],
+        pointRadius:4,
+      }))
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'rgba(240,240,240,0.4)',boxWidth:10}}},
+      scales:{r:{grid:{color:'rgba(255,255,255,0.06)'},ticks:{display:false},pointLabels:{color:'rgba(240,240,240,0.6)',font:{size:11}},angleLines:{color:'rgba(255,255,255,0.06)'}}}
+    }
+  });
+}
+
+// ─── Init ──────────────────────────────────────────────────────────────────
+async function loadTicker() {
+  const items = await api('/ticker');
+  if (!items || !items.length) return;
+  // Build ticker HTML duplicated for seamless loop
+  const html = [...items, ...items].map(t => {
+    const up = t.change >= 0;
+    const priceStr = t.unit ? t.unit + t.price : t.price;
+    const changeStr = (up ? '▲' : '▼') + Math.abs(t.change) + '%';
+    return `<div class="ticker-item">${t.label} <span class="${up ? 'up' : 'down'}">${priceStr} ${changeStr}</span></div>`;
+  }).join('');
+  document.getElementById('tickerInner').innerHTML = html;
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadTicker();
+  loadDashboard();
+});
+</script>
+</body>
+</html>
